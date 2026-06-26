@@ -4,7 +4,7 @@ description: Lightweight screen activity tracker. Capture periodic screenshots, 
 version: "1.0.0"
 license: "MIT"
 author: "zeject"
-homepage: "https://github.com/zeject/screen-activity-tracker-lite"
+homepage: "https://gitee.com/zeject/screen-activity-tracker-lite"
 metadata:
   openclaw:
     emoji: "📸"
