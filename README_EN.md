@@ -105,6 +105,8 @@ Example log entry:
 | `interval_minutes` | `5` | Screenshot frequency (set in cron) |
 | `keep_days` | `7` | Screenshot retention (0 = forever) |
 
+Repository: https://github.com/zeject-google/screen-activity-tracker-lite
+
 ## License
 
 MIT

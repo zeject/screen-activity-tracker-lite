@@ -91,6 +91,8 @@ OpenClaw 会自动创建定时任务，每 5 分钟截图分析一次。
 | 应用黑名单 | ❌ | ✅ |
 | 安装 | 开箱即用 | 需要交互式配置 |
 
+仓库地址：https://github.com/zeject-google/screen-activity-tracker-lite
+
 ## License
 
 MIT
