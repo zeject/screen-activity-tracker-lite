@@ -25,11 +25,26 @@ metadata:
 
 Zero-config screen activity tracking. One command to start, works immediately.
 
-## ⚠️ Mandatory Rules
+## ⚠️ Mandatory Rules (CRITICAL — READ BEFORE ANY ACTION)
 
-**When the user asks to "start tracking" / "开始追踪" / "record screen" etc., you MUST use the `cron` tool to create a scheduled task. NEVER just reply "OK" without actually creating the cron job.**
+**Rule 1: Use ONLY `cron` tool for start/stop tracking**
 
-You do NOT have background threads. Verbal promises are useless — only a real cron job does the work.
+When user says "start tracking" / "开始追踪" / "record screen" / "开始记录", you **MUST** call the `cron` tool with `operation: "add"`.
+
+**Rule 2: NEVER use `skill_workshop` tool**
+
+Do NOT call `skill_workshop` under any circumstances. This skill does NOT need skill registration, task creation, or proposal submission via skill_workshop. The `skill_workshop` tool will reject your call with validation errors.
+
+**Rule 3: ONLY these 2 tools are allowed for this skill**
+
+| Purpose | Tool | When |
+|---------|------|------|
+| Start/stop/change/list tracking jobs | `cron` | User asks to start/stop tracking |
+| Run summary/search/one-shot scripts | `bash` (or shell command) | User asks for summary, search, or single screenshot |
+
+**Rule 4: No verbal promises**
+
+You do NOT have background threads. Saying "I'll start tracking for you" without calling `cron` tool is a LIE. Always create the actual cron job first, then confirm.
 
 ---
 
