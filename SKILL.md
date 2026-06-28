@@ -1,6 +1,12 @@
 ---
 name: screen-activity-tracker-lite
-description: Lightweight screen activity tracker. Capture periodic screenshots, analyze with VL model, and log to local markdown files. Trigger when user asks to track screen activity, record screen usage, start/stop tracking, view daily summary, or search activity history.
+description: >
+  Minimal screen activity tracking skill. IMPORTANT: This skill ONLY uses `cron` tool and `bash` shell commands.
+  NEVER call `skill_workshop`, NEVER create tasks via skill_workshop, NEVER use action/create/goal/status/taskName parameters.
+  The only valid tools are: 1) `cron` tool for start/stop/list cron jobs, 2) bash/shell for running summary/search scripts.
+  Trigger when user asks: track screen activity, start/stop tracking, daily screen summary, search activity history,
+  today's activity log, 整理今天的操作, 开始追踪屏幕, 停止追踪, 屏幕活动总结.
+  For "start tracking": call cron tool with operation=add. For "summary": run activity-analyzer.py via bash.
 version: "1.0.0"
 license: "MIT"
 author: "zeject"
@@ -25,45 +31,37 @@ metadata:
 
 Zero-config screen activity tracking. One command to start, works immediately.
 
-## ⚠️ Mandatory Rules (CRITICAL — READ BEFORE ANY ACTION)
+## ⚠️ CRITICAL TOOL RULES — VIOLATION WILL CAUSE ERRORS
 
-**Rule 1: Use ONLY `cron` tool for start/stop tracking**
+### FORBIDDEN (never do this):
+- ❌ **NEVER call `skill_workshop`** — it will fail with "must not have additional properties" error
+- ❌ **NEVER use `action`, `goal`, `taskName`, `status`, `reason`, `description` as top-level JSON keys**
+- ❌ **NEVER say "I'll start tracking for you" without actually creating a cron job**
+- ❌ **NEVER propose to create/register/install/setup anything via skill_workshop**
 
-When user says "start tracking" / "开始追踪" / "record screen" / "开始记录", you **MUST** call the `cron` tool with `operation: "add"`.
+### ALLOWED (only these):
 
-**Rule 2: NEVER use `skill_workshop` tool**
-
-Do NOT call `skill_workshop` under any circumstances. This skill does NOT need skill registration, task creation, or proposal submission via skill_workshop. The `skill_workshop` tool will reject your call with validation errors.
-
-**Rule 3: ONLY these 2 tools are allowed for this skill**
-
-| Purpose | Tool | When |
-|---------|------|------|
-| Start/stop/change/list tracking jobs | `cron` | User asks to start/stop tracking |
-| Run summary/search/one-shot scripts | `bash` (or shell command) | User asks for summary, search, or single screenshot |
-
-**Rule 4: No verbal promises**
-
-You do NOT have background threads. Saying "I'll start tracking for you" without calling `cron` tool is a LIE. Always create the actual cron job first, then confirm.
+| User Intent | Tool | Example |
+|-------------|------|---------|
+| Start tracking | `cron` tool | `{"operation":"add","name":"...","command":"...","cron":"*/5 * * * *"}` |
+| Stop tracking | `cron` tool | `{"operation":"edit","jobId":"...","enabled":false}` |
+| List jobs | `cron` tool | `{"operation":"list"}` |
+| Daily summary | **bash command** | `python3 <SKILL_DIR>/scripts/activity-analyzer.py summary` |
+| Search history | **bash command** | `python3 <SKILL_DIR>/scripts/activity-analyzer.py search "<query>"` |
 
 ---
 
-## Quick Start (3 steps)
+## Start Tracking (when user says 开始追踪 / start tracking)
 
-### Step 1: Write default config (one-time)
-
-Read `<SKILL_DIR>/config.example.json`. If `<SKILL_DIR>/config.json` doesn't exist, copy it:
-
+### Step 1: Check config
 ```bash
-cp <SKILL_DIR>/config.example.json <SKILL_DIR>/config.json
+cat <SKILL_DIR>/config.json
 ```
+If missing: `cp <SKILL_DIR>/config.example.json <SKILL_DIR>/config.json`
 
-User only needs to edit `mlx_url` if their MLX server is not at the default address.
+Get `interval_minutes`. Default: 5 → `*/5 * * * *`
 
-### Step 2: Create cron job
-
-Use the **`cron` tool** with this JSON:
-
+### Step 2: Call cron tool directly
 ```json
 {
   "operation": "add",
@@ -74,102 +72,50 @@ Use the **`cron` tool** with this JSON:
   "description": "每5分钟截图分析屏幕活动，记录到本地markdown文件"
 }
 ```
+Replace `<SKILL_DIR>` with actual path. Adjust cron from config.json `interval_minutes`.
 
-Replace `<SKILL_DIR>` with the actual skill directory path. Get the interval from config.json: if `interval_minutes` is 5 → `*/5 * * * *`, if 10 → `*/10 * * * *`.
+### Step 3: Report result
+Tell user: ✅ Cron job created, interval, records saved to ~/screen-activity/
 
-### Step 3: Confirm
-
-Tell the user:
-- ✅ Cron job created (job ID: `<id>`)
-- 📂 Records saved to: `~/screen-activity/`
-- ⏱ Running every `<interval>` minutes
-
----
-
-## Stop / Enable / Change Interval
-
-Use the `cron` tool:
+## Stop / Edit Tracking
 
 ```json
-// Stop
-{ "operation": "edit", "jobId": "<id>", "enabled": false }
-
-// Resume
-{ "operation": "edit", "jobId": "<id>", "enabled": true }
-
-// Change interval
-{ "operation": "edit", "jobId": "<id>", "cron": "*/10 * * * *" }
-
-// List all
-{ "operation": "list" }
+// Stop: {"operation": "edit", "jobId": "<id>", "enabled": false}
+// Resume: {"operation": "edit", "jobId": "<id>", "enabled": true}
+// Change interval: {"operation": "edit", "jobId": "<id>", "cron": "*/10 * * * *"}
+// List all: {"operation": "list"}
 ```
 
----
-
-## Daily Summary & Search
-
-Run via Bash tool:
+## Daily Summary & Search (use Bash tool)
 
 ```bash
 # Today's summary
 python3 <SKILL_DIR>/scripts/activity-analyzer.py summary
 
-# Summary for a specific date
-python3 <SKILL_DIR>/scripts/activity-analyzer.py summary 2026-06-25
+# Specific date
+python3 <SKILL_DIR>/scripts/activity-analyzer.py summary 2026-06-28
 
-# Search history
-python3 <SKILL_DIR>/scripts/activity-analyzer.py search "Figma"
+# Search
+python3 <SKILL_DIR>/scripts/activity-analyzer.py search "VS Code"
 ```
 
----
-
-## Configuration (config.json)
-
-Only 3 fields, all have sensible defaults:
+## Config (config.json) — Only 4 fields
 
 | Field | Default | Description |
 |---|---|---|
-| `output_dir` | `~/screen-activity` | Where logs and screenshots go |
+| `output_dir` | `~/screen-activity` | Logs & screenshots location |
 | `mlx_url` | `http://192.168.1.198:18000/v1` | VL model API endpoint |
-| `interval_minutes` | `5` | How often to capture |
-| `keep_days` | `7` | Screenshot retention (0 = forever) |
-
----
-
-## File Structure
-
-```
-~/screen-activity/
-├── 2026-06-26.md          ← Daily log with embedded screenshots
-├── 2026-06-27.md
-└── screenshots/
-    ├── 2026-06-26/
-    │   ├── 20260626_143000.png
-    │   └── 20260626_143500.png
-    └── 2026-06-27/
-```
-
----
-
-## Requirements
-
-- **macOS** with Screen Recording permission
-- **peekaboo**: `npm install -g @steipete/peekaboo`
-- **MLX VL model**: Qwen3.5-9B-MLX-4bit or any OpenAI-compatible VL API
-- **Python 3.x**
-
----
+| `interval_minutes` | `5` | Capture frequency |
+| `keep_days` | `7` | Screenshot retention (0=forever) |
 
 ## Quick Reference
 
-| User says | Action |
-|-----------|--------|
-| "开始追踪屏幕" | Create cron job via `cron` tool |
-| "停止追踪屏幕" | Disable cron job |
-| "今天屏幕活动总结" | Run `activity-analyzer.py summary` |
-| "搜索 Figma" | Run `activity-analyzer.py search "Figma"` |
-
----
+| User says | Action | Tool |
+|-----------|--------|------|
+| "开始追踪屏幕" | Create cron job | `cron` |
+| "停止追踪屏幕" | Disable cron job | `cron` |
+| "今天屏幕活动总结"/"整理今天的操作" | Run summary script | **bash** |
+| "搜索 X" | Run search script | **bash** |
 
 ## License
 
