@@ -4,7 +4,7 @@ description: "Minimal screen activity tracking. Trigger: track screen, start/sto
 version: "1.0.0"
 license: "MIT"
 author: "zeject"
-homepage: "https://github.com/zeject-google/screen-activity-tracker-lite"
+homepage: "https://github.com/zeject/screen-activity-tracker-lite"
 metadata:
   openclaw:
     emoji: "📸"
