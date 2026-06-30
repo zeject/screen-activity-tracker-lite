@@ -1,25 +1,61 @@
-# 📸 Screen Activity Tracker (Lite)
+# 📸 Screen Activity Tracker Lite
 
-Minimal screen activity tracking — one command, zero config.
+> One command. Zero config. Your AI dashcam for digital life.
 
-## What It Does
+No setup wizard. No SiYuan Note. No fuss. Just install and go — like a dashcam, but for your screen.
 
-- Takes a screenshot every N minutes using Peekaboo
-- Analyzes the screenshot with a VL model (e.g., Qwen3.5-9B)
-- Logs a one-line description to a local markdown file
-- Generates daily summaries and supports activity search
+## ⚡ Lite vs Full
 
-## Quick Start
+| | Lite | Full |
+|---|---|---|
+| Works out of the box | ✅ Yes | ❌ Needs setup |
+| Storage | Local Markdown | Local + SiYuan dual backend |
+| Analysis | AI reads your screen | 4 analysis modes + custom prompts |
+| Privacy | Screenshots everything | Idle detection + app blacklist |
+| Best for | Quick starters | Power users |
+| Config items | 4 | 10+ |
 
-### 1. Install
+## 🎯 Fun Use Cases
 
 ```
-In OpenClaw, say: "Install screen-activity-tracker-lite skill"
+👤 You: Today's screen activity summary
+🤖 AI: You spent 6h, VS Code 3h, Safari 1h, WeChat 30m...
+     Productivity score 7.5. Also you slacked on YouTube at 3 PM 😏
+
+👤 You: Search Figma
+🤖 AI: Last used June 28 afternoon — tweaking button colors on the homepage.
+     Before that, June 20 — drew the new feature prototype.
+
+👤 You: What was I doing last Wednesday?
+🤖 AI: Let me pull that up —
+     09:30 VS Code writing automation scripts
+     10:15 Safari checking docs
+     ...your assistant is pretty neat huh 😏
 ```
 
-### 2. Configure (optional)
+## 🚀 30 Seconds
 
-Edit `config.json` (defaults work out of the box):
+```bash
+npm install -g @steipete/peekaboo
+openclaw skills install /path/to/screen-activity-tracker-lite
+```
+
+Then tell OpenClaw: **"Start screen tracking"**. That's it.  
+
+Every 5 minutes: screenshot → AI reads it → logs to `~/screen-activity/`.
+
+## 🗣️ Commands
+
+| Say | Result |
+|-----|--------|
+| "Start screen tracking" | 🔴 starts recording |
+| "Stop screen tracking" | ⏸ pause |
+| "Today's summary" | 📊 daily report |
+| "Search Blender" | 🔍 history lookup |
+
+## ⚙️ Optional Config
+
+Edit `config.json` (or don't — defaults are solid):
 
 ```json
 {
@@ -30,83 +66,31 @@ Edit `config.json` (defaults work out of the box):
 }
 ```
 
-### 3. Start Tracking
-
-In OpenClaw, say:
-
-| Command | What it does |
-|---|---|
-| "Start screen tracking" | Creates a cron job |
-| "Stop screen tracking" | Disables the cron job |
-| "Today's summary" | Shows daily activity report |
-| "Search for VS Code" | Searches activity history |
-
-## How It Works
-
-```
-Every 5 minutes:
-  peekaboo screenshot → VL model analysis → ~/screen-activity/YYYY-MM-DD.md
-```
-
-Example log entry:
-```markdown
-- **22:30** VS Code 正在编辑 screen-activity.sh 文件
-  ![screenshot](screenshots/2026-06-26/223000.png)
-```
-
-## Daily Summary
-
-```
-📊 2026-06-26 屏幕活动总结
-━━━━━━━━━━━━━━━━━━━━━━━━━━
-⏱ 应用统计：
-  VS Code       ████████████ 12 次
-  Safari        ██████ 6 次
-  Terminal      ███ 3 次
-
-📝 活动时间线：
-  09:00 VS Code 开始工作
-  09:30 Safari 查阅文档
-  ...
-```
-
-## Requirements
-
-- macOS (Peekaboo screenshot tool)
-- Python 3
-- A VL-capable model endpoint (MLX, Ollama, etc.)
-- OpenClaw
-
-## Dependencies
-
-| Tool | Purpose | Install |
-|---|---|---|
-| Peekaboo | Screenshot | `npm install -g @steipete/peekaboo` |
-| Python 3 | Scripts | System/brew |
-
-## File Structure
+## 📂 Output
 
 ```
 ~/screen-activity/
-├── 2026-06-26.md          # Daily activity log
-├── 2026-06-27.md
-└── screenshots/
-    └── 2026-06-26/
-        ├── 223000.png
-        └── 223500.png
+├── 2026-06-30.md          ← Your AI diary for today
+└── screenshots/            ← Photos taken by your AI
 ```
 
-## Configuration
+## 🛠️ Requirements
 
-| Field | Default | Description |
-|---|---|---|
-| `output_dir` | `~/screen-activity` | Where logs & screenshots are saved |
-| `mlx_url` | `http://192.168.1.198:18000/v1` | VL model API endpoint |
-| `interval_minutes` | `5` | Screenshot frequency (set in cron) |
-| `keep_days` | `7` | Screenshot retention (0 = forever) |
+- macOS
+- Python 3
+- peekaboo
+- A vision-capable AI model
 
-Repository: https://github.com/zeject-google/screen-activity-tracker-lite
-
-## License
+## 📄 License
 
 MIT
+
+## 🔗 Links
+
+- GitHub: https://github.com/zeject/screen-activity-tracker-lite
+- ClawHub: https://clawhub.ai/zeject/screen-activity-tracker-lite
+- Full version: https://github.com/zeject/screen-activity-tracker
+
+---
+
+*"Wait, what did I do yesterday afternoon?" — don't guess, ask your AI.*

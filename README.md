@@ -1,52 +1,61 @@
-# 📸 Screen Activity Tracker (Lite)
+# 📸 Screen Activity Tracker Lite
 
-极简屏幕活动追踪——一个命令启动，零配置开箱即用。
+> 一个命令，零配置，AI 自动记录你的屏幕时光。
 
-## 特点
+不需要设置，不需要思源笔记，不需要交互式向导。装上就能用——像行车记录仪，不过是记录你的数字生活。
 
-- 🚀 **零配置**：默认值完备，复制即用
-- 📂 **本地存储**：所有数据都在本地 `~/screen-activity/`
-- 🤖 **AI 分析**：调用视觉模型自动识别你在做什么
-- 📊 **每日总结**：随时查看今天用了哪些应用
-- 🔍 **搜索历史**：「我上次用 Figma 是什么时候？」
+## ⚡ 和完整版的区别
 
-## 快速开始
+| | Lite 极简版 | 完整版 |
+|---|---|---|
+| 能直接跑 | ✅ 零配置开箱即用 | ❌ 需要 setup.py |
+| 存储 | 本地 Markdown | 本地 + 思源笔记双后端 |
+| 分析 | AI 看图说话 | 4 种分析模式 + 自定义 prompt |
+| 隐私 | 全都截 | 闲置检测 + 应用黑名单 |
+| 适合谁 | 想快速上手的 | 重度效率控 |
+| 配置项 | 4 个 | 10+ 个 |
 
-### 1. 安装依赖
+## 🎯 几个有趣用法
+
+```
+👤 你：今天屏幕活动总结
+🤖 AI：你用了 6 小时，VS Code 3h，Safari 1h，微信 30m...
+    生产力评分 7.5，顺便你下午 3 点摸鱼刷了半小时 YouTube
+
+👤 你：搜索 Figma
+🤖 AI：最近一次是 6 月 28 日下午，你在改首页的按钮颜色
+    再之前是 6 月 20 日，画了新功能原型
+
+👤 你：我上周三在做什么
+🤖 AI：给你找出来了——
+    09:30 VS Code 写自动化脚本
+    10:15 Safari 查文档
+    ...你助理真贴心吧 😏
+```
+
+## 🚀 30 秒启动
 
 ```bash
 npm install -g @steipete/peekaboo
+openclaw skills install /path/to/screen-activity-tracker-lite
 ```
 
-### 2. 创建配置
+然后对 OpenClaw 说：「**开始追踪屏幕**」。完成。  
 
-```bash
-cd <skill目录>
-cp config.example.json config.json
-```
+之后每 5 分钟自动截图、AI 分析、记录到 `~/screen-activity/`。
 
-默认无需修改。如果你的 MLX 模型地址不同，编辑 `mlx_url`。
+## 🗣️ 对话指令
 
-### 3. 在 OpenClaw 中说
+| 说 | 做 |
+|---|-----|
+| 「开始追踪屏幕」 | 🔴 开始录制 |
+| 「停止追踪屏幕」 | ⏸ 暂停 |
+| 「今天屏幕活动总结」 | 📊 查看今日报告 |
+| 「搜索 Blender」 | 🔍 查历史 |
 
-```
-开始追踪屏幕
-```
+## ⚙️ 想改配置？
 
-OpenClaw 会自动创建定时任务，每 5 分钟截图分析一次。
-
-## 使用
-
-| 对 OpenClaw 说 | 效果 |
-|---|---|
-| 「开始追踪屏幕」 | 创建定时任务 |
-| 「停止追踪屏幕」 | 暂停追踪 |
-| 「今天屏幕活动总结」 | 查看今天的应用使用统计 |
-| 「搜索 VS Code」 | 搜索历史记录 |
-
-## 配置
-
-编辑 `config.json`：
+编辑 `config.json`（不编辑也行，默认值管够）：
 
 ```json
 {
@@ -57,42 +66,31 @@ OpenClaw 会自动创建定时任务，每 5 分钟截图分析一次。
 }
 ```
 
-| 字段 | 说明 |
-|---|---|
-| `output_dir` | 数据存储目录 |
-| `mlx_url` | 视觉模型 API 地址 |
-| `interval_minutes` | 截图间隔（分钟） |
-| `keep_days` | 截图保留天数，0 = 永久 |
-
-## 文件结构
+## 📂 文件结构
 
 ```
 ~/screen-activity/
-├── 2026-06-26.md           ← 每日日志
-└── screenshots/
-    └── 2026-06-26/          ← 当日截图
+├── 2026-06-30.md          ← 今天的 AI 日记
+└── screenshots/            ← AI 帮你拍的照片
 ```
 
-## 系统要求
+## 🛠️ 需要什么
 
-- macOS（需要屏幕录制权限）
-- Python 3.x
-- peekaboo CLI
-- Qwen3.5-9B-MLX-4bit 或其他兼容视觉模型
+- macOS
+- Python 3
+- peekaboo
+- 一个能看图的 AI 模型
 
-## 对比完整版
-
-| | Lite 极简版 | 完整版 |
-|---|---|---|
-| 配置项 | 4 | 10+ |
-| 后端 | 本地 markdown | 本地 + 思源笔记 |
-| 分析模式 | simple | simple/category/productivity/custom |
-| 闲置检测 | ❌ | ✅ |
-| 应用黑名单 | ❌ | ✅ |
-| 安装 | 开箱即用 | 需要交互式配置 |
-
-仓库地址：https://github.com/zeject-google/screen-activity-tracker-lite
-
-## License
+## 📄 License
 
 MIT
+
+## 🔗 链接
+
+- GitHub: https://github.com/zeject/screen-activity-tracker-lite
+- ClawHub: https://clawhub.ai/zeject/screen-activity-tracker-lite
+- 完整版: https://github.com/zeject/screen-activity-tracker
+
+---
+
+*「我昨天下午到底在干嘛来着？」——不用猜，问你的 AI。*
